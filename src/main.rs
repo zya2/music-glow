@@ -1,7 +1,9 @@
-// コンソールなしで起動する（Windows）。デバッグ時は --console を付ける想定だが
-// v0.1 では簡略化し、サブシステムは通常のままにする。
+// Windows ではコンソールウィンドウを出さず、トレイ常駐で起動する
+#![cfg_attr(windows, windows_subsystem = "windows")]
+
 mod analyzer;
 mod color;
+mod settings;
 
 #[cfg(windows)]
 mod win;

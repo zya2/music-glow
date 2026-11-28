@@ -26,6 +26,12 @@ pub struct ColorEngine {
     /// 色相の自動回転フェーズ
     phase: f32,
     level_smooth: f32,
+    /// 明るさ倍率（設定から毎フレーム書き換える）
+    pub intensity: f32,
+    /// 色相が1周する秒数（設定から毎フレーム書き換える）
+    pub hue_cycle_sec: f32,
+    /// ビートで跳ねさせるか（設定から毎フレーム書き換える）
+    pub beat_flash: bool,
 }
 
 impl Default for ColorEngine {
@@ -40,14 +46,17 @@ impl ColorEngine {
             hue: 0.72,
             phase: 0.72,
             level_smooth: 0.0,
+            intensity: 1.0,
+            hue_cycle_sec: 40.0,
+            beat_flash: true,
         }
     }
 
     /// `dt` 秒経過した時点の色を返す。`bands` は最新の解析結果。
     pub fn update(&mut self, bands: &Bands, dt: f32) -> GlowColor {
-        // 色相は 40秒で1周するゆっくり回転を基本に、
+        // 色相は設定周期で1周するゆっくり回転を基本に、
         // 帯域バランスで ±0.12 引っ張る（低音→赤/紫寄り、高音→青/水色寄り）
-        self.phase = (self.phase + dt / 40.0).fract();
+        self.phase = (self.phase + dt / self.hue_cycle_sec.max(1.0)).fract();
         let pull = (bands.treble - bands.bass) * 0.12;
         let target_hue = (self.phase + pull).rem_euclid(1.0);
         // 最短方向で色相を追従（0/1の境界をまたぐ）
@@ -61,13 +70,14 @@ impl ColorEngine {
 
         self.level_smooth += (bands.level - self.level_smooth) * (dt * 8.0).min(1.0);
 
-        let energy = (self.level_smooth * 0.55 + bands.mid * 0.15 + bands.beat * 0.5).min(1.0);
+        let beat = if self.beat_flash { bands.beat } else { 0.0 };
+        let energy = (self.level_smooth * 0.55 + bands.mid * 0.15 + beat * 0.5).min(1.0);
         let saturation = 0.55 + 0.45 * energy;
-        let value = 0.45 + 0.55 * energy;
+        let value = (0.45 + 0.55 * energy) * self.intensity;
         let rgb = hsv_to_rgb(self.hue, saturation, value);
 
         // 無音時はほぼ消灯（alpha 12）し、ビートで最大 235 まで跳ねる
-        let alpha = (12.0 + 223.0 * energy * energy) as u8;
+        let alpha = ((12.0 + 223.0 * energy * energy) * self.intensity) as u8;
         GlowColor { rgb, alpha }
     }
 }
