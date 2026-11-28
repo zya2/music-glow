@@ -1,4 +1,4 @@
-# SPEC — music-glow v0.1
+# SPEC — music-glow v0.2
 
 ## 目的
 再生中の音楽に連動して画面四辺が光る、極低負荷のWindows常駐ソフト。
@@ -16,10 +16,11 @@
 5. 描画は厚み可変（既定28px）の帯レイヤードウィンドウ×4本のみ
    - WS_EX_LAYERED | TRANSPARENT | TOPMOST | NOACTIVATE | TOOLWINDOW
    - 色が変わらないフレームでは UpdateLayeredWindow を呼ばない
-6. 終了は Esc キー
+6. コンソールウィンドウを出さずトレイ常駐する（windows_subsystem="windows"）
+7. トレイアイコンの右クリックメニューから詳細設定（厚み／明るさ／感度／色回転周期／ビート／有効）を変更でき、%APPDATA%\music-glow\settings.txt に保存して即反映する
+8. 終了はトレイメニューの「終了」または Esc キー
 
 ## 将来（v0.2候補）
-- トレイアイコン＋右クリックメニュー（感度／派手さ／ON-OFF）
 - マルチモニタ対応（全モニタの外周）
 - Windowsアクセントカラー連動（任意・低頻度）
 - フルスクリーン時は自動で隠す
